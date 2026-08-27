@@ -21,8 +21,30 @@ export function parseCheckoutSearch(search: string): CheckoutView {
   };
 }
 
+export function checkoutQueryFromLocation(location: {
+  search: string;
+  hash: string;
+  pathname: string;
+}): string {
+  const hash = location.hash;
+  if (hash.includes("?")) {
+    return hash.slice(hash.indexOf("?"));
+  }
+  return location.search;
+}
+
+export function isCheckoutLocation(location: {
+  pathname: string;
+  hash: string;
+}): boolean {
+  const path = location.pathname.replace(/\/$/, "");
+  if (path.endsWith("/merchant-checkout")) return true;
+  return location.hash.startsWith("#/merchant-checkout");
+}
+
 export function checkoutHref(deeplink: string, baseUrl: string): string {
-  const path = deeplink.replace(/^\//, "");
+  const queryIndex = deeplink.indexOf("?");
+  const query = queryIndex >= 0 ? deeplink.slice(queryIndex) : "";
   const base = baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`;
-  return `${base}${path}`;
+  return `${base}#/merchant-checkout${query}`;
 }

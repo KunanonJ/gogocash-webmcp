@@ -1,7 +1,10 @@
-import { parseCheckoutSearch } from "./tracking";
+import {
+  checkoutQueryFromLocation,
+  parseCheckoutSearch,
+} from "./tracking";
 
 export function CheckoutPage() {
-  const view = parseCheckoutSearch(window.location.search);
+  const view = parseCheckoutSearch(checkoutQueryFromLocation(window.location));
   const homeHref = `${import.meta.env.BASE_URL}`;
 
   return (
