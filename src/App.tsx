@@ -14,14 +14,18 @@ export function App() {
   const [webmcpOn, setWebmcpOn] = useState(false);
   const [inspectorError, setInspectorError] = useState<string | null>(null);
 
-  const bump = () => {
+  const rerender = () => {
     setTick((value) => value + 1);
+  };
+
+  const bump = () => {
+    rerender();
     void handleRef.current?.refresh();
   };
 
   useEffect(() => {
     let disposed = false;
-    void attachWebMcp(sessionRef.current).then((next) => {
+    void attachWebMcp(sessionRef.current, { onChange: rerender }).then((next) => {
       if (disposed) {
         next?.dispose();
         return;

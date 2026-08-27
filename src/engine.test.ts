@@ -201,6 +201,8 @@ describe("ShopSession tool state", () => {
     if (!minted.ok) return;
     expect(minted.deeplink.includes("konvy.com")).toBe(false);
     expect(minted.deeplink.includes("involve")).toBe(false);
+    expect(minted.deeplink.startsWith("#/merchant-checkout?")).toBe(true);
+    expect(minted.deeplink.startsWith("/merchant-checkout")).toBe(false);
     expect(minted.deeplink).toContain(`aff_sub=user_id:${DEMO_USER_ID}`);
     expect(minted.deeplink).toContain(match.detectionEventId);
     expect(session.pendingConfirm).toBeNull();

@@ -260,7 +260,7 @@ function toMatchOk(offer: Offer): MatchOk {
 }
 
 function mintTrackedDeeplink(match: MatchOk, userId: string): string {
-  return `/merchant-checkout?merchant=${match.brandSlug}&detection=${match.detectionEventId}&aff_sub=user_id:${userId}`;
+  return `#/merchant-checkout?merchant=${match.brandSlug}&detection=${match.detectionEventId}&aff_sub=user_id:${userId}`;
 }
 
 function idsMatch(match: MatchOk, input: ActivateInput): boolean {

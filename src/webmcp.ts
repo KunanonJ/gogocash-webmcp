@@ -207,18 +207,26 @@ export async function registerDocumentTool(
   );
 }
 
-export async function attachWebMcp(session: ShopSession) {
+export async function attachWebMcp(
+  session: ShopSession,
+  options?: { onChange?: () => void },
+) {
   if (typeof document.modelContext?.registerTool !== "function") {
     return null;
   }
-  return syncSiteTools(session, {
-    registerTool: registerDocumentTool,
-  });
+  return syncSiteTools(
+    session,
+    {
+      registerTool: registerDocumentTool,
+    },
+    options,
+  );
 }
 
 export async function syncSiteTools(
   session: ShopSession,
   context: ModelContextLike,
+  options?: { onChange?: () => void },
 ) {
   let controller: AbortController | null = null;
 
@@ -244,6 +252,7 @@ export async function syncSiteTools(
                 : {},
             );
             await refresh();
+            options?.onChange?.();
             return result;
           },
         },

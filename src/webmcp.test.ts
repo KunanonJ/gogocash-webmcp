@@ -114,6 +114,24 @@ describe("WebMCP tool surface", () => {
     handle.dispose();
   });
 
+  it("agent execute notifies onChange so the cash desk can rerender", async () => {
+    const session = new ShopSession(CATALOG);
+    const context = new FakeModelContext();
+    let notified = 0;
+    const handle = await syncSiteTools(session, context, {
+      onChange: () => {
+        notified += 1;
+      },
+    });
+    const matchTool = context.tools.get("match_merchant");
+    expect(matchTool).toBeDefined();
+    await matchTool!.execute({ merchantHint: "Konvy" });
+    expect(notified).toBeGreaterThan(0);
+    expect(session.lastMatch?.merchantId).toBe("m_konvy");
+    expect(session.pendingConfirm).toBeNull();
+    handle.dispose();
+  });
+
   it("attachWebMcp registers through document.modelContext.registerTool", async () => {
     const session = new ShopSession(CATALOG);
     const calls: Array<{ name: string; execute?: unknown; inputSchema?: unknown }> =

@@ -33,6 +33,14 @@ describe("parseCheckoutSearch", () => {
     expect(
       checkoutHref("merchant-checkout?aff_sub=user_id:demo-shopper", "/"),
     ).toBe("/#/merchant-checkout?aff_sub=user_id:demo-shopper");
+    expect(
+      checkoutHref(
+        "#/merchant-checkout?merchant=konvy&detection=det_x&aff_sub=user_id:demo-shopper",
+        "/gogocash-webmcp/",
+      ),
+    ).toBe(
+      "/gogocash-webmcp/#/merchant-checkout?merchant=konvy&detection=det_x&aff_sub=user_id:demo-shopper",
+    );
   });
 
   it("reads tracking from a hash checkout URL used on GitHub Pages", () => {
