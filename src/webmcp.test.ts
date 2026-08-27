@@ -1,18 +1,31 @@
 import { describe, expect, it } from "vitest";
 import { CATALOG } from "./catalog";
 import { ShopSession } from "./engine";
-import { SITE_TOOL_SPECS, executeSiteTool, syncSiteTools } from "./webmcp";
+import {
+  SITE_TOOL_SPECS,
+  attachWebMcp,
+  executeSiteTool,
+  syncSiteTools,
+} from "./webmcp";
 
 class FakeModelContext {
   tools = new Map<
     string,
-    { name: string; description: string; annotations?: { readOnlyHint?: boolean } }
+    {
+      name: string;
+      description: string;
+      inputSchema: unknown;
+      execute: (input: Record<string, unknown>) => Promise<unknown> | unknown;
+      annotations?: { readOnlyHint?: boolean };
+    }
   >();
 
   async registerTool(
     tool: {
       name: string;
       description: string;
+      inputSchema: unknown;
+      execute: (input: Record<string, unknown>) => Promise<unknown> | unknown;
       annotations?: { readOnlyHint?: boolean };
     },
     options?: { signal?: AbortSignal },
@@ -78,4 +91,55 @@ describe("WebMCP tool surface", () => {
       expect(spec.description.length).toBeLessThanOrEqual(500);
     }
   });
+
+  it("registerTool payloads match the Devpost WebMCP shape and execute the session", async () => {
+    const session = new ShopSession(CATALOG);
+    const context = new FakeModelContext();
+    const handle = await syncSiteTools(session, context);
+    const search = context.tools.get("search_offers");
+    expect(search).toBeDefined();
+    expect(search?.name).toBe("search_offers");
+    expect(typeof search?.description).toBe("string");
+    expect(search?.inputSchema).toMatchObject({ type: "object" });
+    expect(typeof search?.execute).toBe("function");
+
+    const result = await search!.execute({
+      query: "beauty",
+      sort: "highest_cashback",
+    });
+    expect(result).toMatchObject({ visibleCount: expect.any(Number) });
+    expect(
+      session.visibleOffers.some((row) => row.offer.brandSlug === "konvy"),
+    ).toBe(true);
+    handle.dispose();
+  });
+
+  it("attachWebMcp registers through document.modelContext.registerTool", async () => {
+    const session = new ShopSession(CATALOG);
+    const calls: Array<{ name: string; execute?: unknown; inputSchema?: unknown }> =
+      [];
+    const previous = globalThis.document;
+    (globalThis as { document: unknown }).document = {
+      modelContext: {
+        registerTool: async (tool: { name: string }) => {
+          calls.push(tool);
+        },
+      },
+    };
+    try {
+      const handle = await attachWebMcp(session);
+      expect(calls.map((call) => call.name)).toEqual([
+        "search_offers",
+        "filter_catalog",
+        "show_offer",
+        "match_merchant",
+      ]);
+      expect(typeof calls[0]?.execute).toBe("function");
+      expect(calls[0]?.inputSchema).toMatchObject({ type: "object" });
+      handle?.dispose();
+    } finally {
+      (globalThis as { document: unknown }).document = previous;
+    }
+  });
 });
+

@@ -188,6 +188,34 @@ export function executeSiteTool(
   }
 }
 
+export async function registerDocumentTool(
+  tool: Parameters<ModelContextLike["registerTool"]>[0],
+  options?: { signal?: AbortSignal },
+) {
+  const modelContext = document.modelContext;
+  if (typeof modelContext?.registerTool !== "function") {
+    throw new Error("WebMCP document.modelContext.registerTool is not available");
+  }
+  await modelContext.registerTool(
+    {
+      name: tool.name,
+      description: tool.description,
+      inputSchema: tool.inputSchema,
+      execute: tool.execute,
+    },
+    options,
+  );
+}
+
+export async function attachWebMcp(session: ShopSession) {
+  if (typeof document.modelContext?.registerTool !== "function") {
+    return null;
+  }
+  return syncSiteTools(session, {
+    registerTool: registerDocumentTool,
+  });
+}
+
 export async function syncSiteTools(
   session: ShopSession,
   context: ModelContextLike,

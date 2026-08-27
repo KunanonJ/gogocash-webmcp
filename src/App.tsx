@@ -1,10 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ShopSession, formatCashbackRate } from "./engine";
-import {
-  browserModelContext,
-  executeSiteTool,
-  syncSiteTools,
-} from "./webmcp";
+import { checkoutHref } from "./tracking";
+import { attachWebMcp, executeSiteTool } from "./webmcp";
 
 export function App() {
   const sessionRef = useRef(new ShopSession());
@@ -23,18 +20,17 @@ export function App() {
   };
 
   useEffect(() => {
-    const context = browserModelContext();
-    if (!context) {
-      setWebmcpOn(false);
-      return;
-    }
-    setWebmcpOn(true);
     let disposed = false;
-    void syncSiteTools(sessionRef.current, context).then((next) => {
+    void attachWebMcp(sessionRef.current).then((next) => {
       if (disposed) {
-        next.dispose();
+        next?.dispose();
         return;
       }
+      if (!next) {
+        setWebmcpOn(false);
+        return;
+      }
+      setWebmcpOn(true);
       handleRef.current = next;
     });
     return () => {
@@ -290,7 +286,9 @@ export function App() {
               const opened = session.openTrackedCheckout();
               bump();
               if (opened.ok) {
-                window.location.assign(opened.deeplink);
+                window.location.assign(
+                  checkoutHref(opened.deeplink, import.meta.env.BASE_URL),
+                );
               }
             }}
           >
