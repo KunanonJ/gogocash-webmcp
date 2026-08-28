@@ -25,6 +25,7 @@ describe("Devpost contest artifacts", () => {
     expect(readme).toContain("How it creates a better user experience");
     expect(readme).toContain("What people and agents can do together");
     expect(readme).toContain("How we implemented WebMCP");
-    expect(readme).toMatch(/https:\/\/[a-z0-9.-]+\.[a-z]{2,}\S*/i);
+    expect(readme).toContain("https://github.com/mygogocash/gogocash-webmcp");
+    expect(readme).toContain("https://mygogocash.github.io/gogocash-webmcp/");
   });
 });

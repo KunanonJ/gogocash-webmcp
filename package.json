@@ -5,9 +5,9 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/KunanonJ/gogocash-webmcp.git"
+    "url": "git+https://github.com/mygogocash/gogocash-webmcp.git"
   },
-  "homepage": "https://github.com/KunanonJ/gogocash-webmcp",
+  "homepage": "https://github.com/mygogocash/gogocash-webmcp",
   "description": "Shop-with-agent cashback layer for the OpenAI WebMCP Challenge. Fixture catalog only — no live affiliate mint.",
   "type": "module",
   "engines": {

@@ -5,7 +5,7 @@ Devpost: https://webmcp.devpost.com/
 
 **Pitch:** ChatGPT can shop. It cannot earn you cashback. We fix that.
 
-**Live app:** https://kunanonj.github.io/gogocash-webmcp/
+**Live app:** https://mygogocash.github.io/gogocash-webmcp/
 
 Agent shopping skips Shop Now, so the tracking cookie never lands and the
 purchase pays ฿0. This page is a cash desk the human and the agent share.
@@ -71,7 +71,7 @@ system fee, then Max cap.
 
 ## How to test
 
-1. Open https://kunanonj.github.io/gogocash-webmcp/ in **ChatGPT desktop
+1. Open https://mygogocash.github.io/gogocash-webmcp/ in **ChatGPT desktop
    in-app browser** (site tools on) or Chrome 149+ with
    `chrome://flags/#enable-webmcp-testing`.
 2. Prompt: `Find a birthday gift under 1500 THB with the highest cashback, match the brand, and stage Activate.`
@@ -100,6 +100,8 @@ npm run preview
 ```
 
 ## Deploy
+
+Public repo: https://github.com/mygogocash/gogocash-webmcp
 
 GitHub Pages is the live URL above (`BASE_PATH=/gogocash-webmcp/` on the
 Pages build). Any static host also works: `dist/` after `npm run build`.
