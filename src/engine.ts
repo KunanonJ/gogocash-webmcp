@@ -1,4 +1,5 @@
 import { CATALOG, type Gift, type Offer } from "./catalog";
+import { applyMintedCheckoutHash } from "./tracking";
 
 export { CATALOG, type Gift, type Offer };
 
@@ -423,7 +424,7 @@ export class ShopSession {
     this.pendingConfirm = null;
   }
 
-  openTrackedCheckout() {
+  openTrackedCheckout(loc: { hash: string } | undefined = globalThis.location) {
     if (!this.minted) {
       return {
         ok: false as const,
@@ -431,6 +432,7 @@ export class ShopSession {
       };
     }
     this.note("open_tracked_checkout", "surfaced minted link");
+    if (loc) applyMintedCheckoutHash(this.minted.deeplink, loc);
     return { ok: true as const, deeplink: this.minted.deeplink };
   }
 

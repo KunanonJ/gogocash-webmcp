@@ -228,4 +228,24 @@ describe("ShopSession tool state", () => {
     if (!opened.ok) return;
     expect(opened.deeplink).toBe(minted.deeplink);
   });
+
+  it("open_tracked_checkout writes the hash onto the current location", () => {
+    const session = new ShopSession(CATALOG);
+    session.matchMerchant({ merchantHint: "Konvy" });
+    const match = session.lastMatch!;
+    session.activateCashback({
+      detectionEventId: match.detectionEventId,
+      merchantId: match.merchantId,
+      offerId: match.offerId,
+      networkMerchantId: match.networkMerchantId,
+    });
+    session.confirmActivate();
+    const loc = { hash: "" };
+    const opened = session.openTrackedCheckout(loc);
+    expect(opened.ok).toBe(true);
+    if (!opened.ok) return;
+    expect(loc.hash.startsWith("#/merchant-checkout?")).toBe(true);
+    expect(loc.hash).toBe(opened.deeplink);
+    expect(loc.hash).toContain(`aff_sub=user_id:${DEMO_USER_ID}`);
+  });
 });

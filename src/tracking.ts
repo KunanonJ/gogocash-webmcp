@@ -48,3 +48,10 @@ export function checkoutHref(deeplink: string, baseUrl: string): string {
   const base = baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`;
   return `${base}#/merchant-checkout${query}`;
 }
+
+export function applyMintedCheckoutHash(
+  deeplink: string,
+  loc: { hash: string },
+): void {
+  loc.hash = deeplink.startsWith("#") ? deeplink : `#${deeplink.replace(/^\//, "")}`;
+}
